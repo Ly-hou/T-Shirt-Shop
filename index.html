@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T-Shirt Shop</title>
+    <script src="script.js" defer></script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- Navbar with Search Bar -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <h1 class="text-3xl font-bold text-primary cursor-pointer" id="logo">
+                        <i class="fas fa-tshirt mr-2"></i>T-Shirt Shop
+                    </h1>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="flex items-center space-x-6">
+                    <a href="#home" class="text-gray-700 hover:text-primary font-medium hidden md:block">Home</a>
+                    <a href="#products" class="text-gray-700 hover:text-primary font-medium hidden md:block">Products</a>
+                    <a href="#about" class="text-gray-700 hover:text-primary font-medium hidden md:block">About</a>
+                    <a href="#contact" class="text-gray-700 hover:text-primary font-medium hidden md:block">Contact</a>
+                    
+                    <!-- Search Bar - Now visible all the time -->
+                    <div class="relative group">
+                        <div class="relative">
+                            <input type="text" id="searchInput" 
+                                   placeholder="Search t-shirts..." 
+                                   class="w-48 md:w-64 px-4 py-2 pl-10 pr-10 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <button id="clearSearchBtn" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 hidden">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Search Suggestions Dropdown -->
+                        <div id="searchSuggestions" class="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-xl border border-gray-200 hidden z-50">
+                            <div class="p-4">
+                                <p class="text-sm font-medium text-gray-500 mb-2">Popular Searches:</p>
+                                <div class="flex flex-wrap gap-2 mb-3">
+                                    <button onclick="quickSearch('T-shirts')" class="px-3 py-1 text-xs bg-blue-50 text-blue-600 rounded-full hover:bg-blue-100">T-shirts</button>
+                                    <button onclick="quickSearch('bags')" class="px-3 py-1 text-xs bg-blue-50 text-blue-600 rounded-full hover:bg-blue-100">Bags</button>
+                                    <button onclick="quickSearch('trousers')" class="px-3 py-1 text-xs bg-blue-50 text-blue-600 rounded-full hover:bg-blue-100">Trousers</button>
+                                    <button onclick="quickSearch('shoes')" class="px-3 py-1 text-xs bg-blue-50 text-blue-600 rounded-full hover:bg-blue-100">Shoes</button>
+                                </div>
+                                <div id="recentSearchesSection" class="hidden">
+                                    <p class="text-sm font-medium text-gray-500 mb-2">Recent:</p>
+                                    <div id="recentSearchesList" class="space-y-1">
+                                        <!-- Recent searches will appear here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cart & User Icons -->
+                    <div class="flex items-center space-x-4">
+                        <button id="cartBtn" class="relative text-gray-700 hover:text-primary">
+                            <i class="fas fa-shopping-bag text-xl"></i>
+                            <span id="cartCount" class="absolute -top-2 -right-2 bg-primary text-white text-xs rounded-full px-2 py-1">0</span>
+                        </button>
+                        <a href="#" class="text-gray-700 hover:text-primary hidden md:block">
+                            <i class="fas fa-user text-xl"></i>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+            
+            <!-- Mobile Navigation -->
+            <div class="flex justify-center space-x-6 mt-2 md:hidden">
+                <a href="#home" class="text-gray-700 hover:text-primary font-medium">Home</a>
+                <a href="#products" class="text-gray-700 hover:text-primary font-medium">Products</a>
+                <a href="#about" class="text-gray-700 hover:text-primary font-medium">About</a>
+                <a href="#contact" class="text-gray-700 hover:text-primary font-medium">Contact</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="mainContent">
+        <!-- Hero Section -->
+        <section id="home" class="bg-gradient-to-r from-primary to-blue-700 text-white py-20 md:py-24">
+            <div class="container mx-auto px-4 text-center">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4">Welcome to T-Shirt Shop</h2>
+                <p class="text-lg md:text-xl mb-8 max-w-2xl mx-auto">Discover the best collection of stylish and comfortable T-Shirts for every occasion</p>
+                <a href="#products" class="inline-block bg-white text-primary px-8 py-4 rounded-lg font-semibold hover:bg-gray-100 transition duration-300 shadow-lg">
+                    <i class="fas fa-shopping-cart mr-2"></i>Shop Now
+                </a>
+            </div>
+        </section>
+
+        <!-- Search Results Header -->
+        <div id="searchResultsHeader" class="hidden bg-white py-4 border-b">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row items-center justify-between">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">
+                            <i class="fas fa-search text-primary mr-2"></i>
+                            Search Results for "<span id="searchQueryDisplay" class="text-primary"></span>"
+                        </h3>
+                        <p id="searchResultsCount" class="text-gray-600 mt-1"></p>
+                    </div>
+                    <button onclick="clearSearch()" class="mt-2 md:mt-0 px-4 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">
+                        <i class="fas fa-times mr-1"></i>Clear Search
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <section id="products" class="py-12 bg-white">
+            <div class="container mx-auto px-4">
+                <!-- Filters Section (Hidden during search) -->
+                <div id="filtersSection" class="mb-8">
+                    <h2 class="text-3xl font-bold text-center mb-8">Our Collection</h2>
+                    
+                    <div class="bg-gray-50 p-6 rounded-lg shadow-sm mb-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div>
+                                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                    <i class="fas fa-tags text-primary mr-2"></i>Category
+                                </h3>
+                                <div class="flex flex-wrap gap-3">
+                                    <button data-category="all" class="filter-category px-5 py-2 rounded-full bg-primary text-white font-medium">
+                                        <i class="fas fa-th-large mr-1"></i>All
+                                    </button>
+                                    <button data-category="shoes" class="filter-category px-5 py-2 rounded-full bg-gray-200 text-gray-800 font-medium hover:bg-primary hover:text-white transition">
+                                        <i class="fas fa-user mr-1"></i>Shoes
+                                    </button>
+                                    <button data-category="bags" class="filter-category px-5 py-2 rounded-full bg-gray-200 text-gray-800 font-medium hover:bg-primary hover:text-white transition">
+                                        <i class="fas fa-paint-brush mr-1"></i>Bags
+                                    </button>
+                                    <button data-category="trousers" class="filter-category px-5 py-2 rounded-full bg-gray-200 text-gray-800 font-medium hover:bg-primary hover:text-white transition">
+                                        <i class="fas fa-running mr-1"></i>Trousers
+                                    </button>
+                                    <button data-category="T-shirts" class="filter-category px-5 py-2 rounded-full bg-gray-200 text-gray-800 font-medium hover:bg-primary hover:text-white transition">
+                                        <i class="fas fa-history mr-1"></i>T-shirts
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                    <i class="fas fa-dollar-sign text-primary mr-2"></i>Price Range
+                                </h3>
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-gray-600">$0</span>
+                                    <input type="range" id="priceRange" min="0" max="50" value="50" class="w-full">
+                                    <span id="priceValue" class="text-gray-800 font-medium">$50</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Grid -->
+                <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- Products will be loaded here -->
+                </div>
+
+                <!-- No Results Message -->
+                <div id="noResultsMessage" class="hidden text-center py-12">
+                    <div class="max-w-md mx-auto">
+                        <i class="fas fa-search text-gray-300 text-6xl mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-600 mb-2">No Products Found</h3>
+                        <p class="text-gray-500 mb-6" id="noResultsText"></p>
+                        <button onclick="clearSearch()" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition">
+                            <i class="fas fa-redo mr-2"></i>View All Products
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-16 bg-gray-50">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center mb-12">Why Choose T-Shirt Shop?</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-white p-8 rounded-xl shadow-sm text-center">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-award text-primary text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Premium Quality</h3>
+                        <p class="text-gray-600">100% premium cotton and sustainable fabrics that feel amazing and last longer.</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-xl shadow-sm text-center">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-shipping-fast text-green-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Fast Shipping</h3>
+                        <p class="text-gray-600">Free shipping on orders over $50. Fast delivery to your doorstep.</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-xl shadow-sm text-center">
+                        <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-headset text-purple-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">24/7 Support</h3>
+                        <p class="text-gray-600">Our customer service team is always here to help you with any questions.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-16 bg-white">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center mb-12">Get In Touch</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-6">Contact Information</h3>
+                        <div class="space-y-6">
+                            <div class="flex items-start">
+                                <div class="bg-blue-100 p-3 rounded-lg mr-4">
+                                    <i class="fas fa-map-marker-alt text-primary text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg">Our Location</h4>
+                                    <p class="text-gray-600">123 Fashion Street, New York, NY 10001</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="bg-blue-100 p-3 rounded-lg mr-4">
+                                    <i class="fas fa-phone text-primary text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg">Phone Number</h4>
+                                    <p class="text-gray-600">+1 (555) 123-4567</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="bg-blue-100 p-3 rounded-lg mr-4">
+                                    <i class="fas fa-envelope text-primary text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg">Email Address</h4>
+                                    <p class="text-gray-600">support@tshirtshop.com</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold mb-6">Send Message</h3>
+                        <form class="space-y-4">
+                            <input type="text" placeholder="Your Name" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                            <input type="email" placeholder="Your Email" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                            <textarea placeholder="Your Message" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" rows="4"></textarea>
+                            <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-blue-600 transition">
+                                Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Product Detail Page -->
+    <div id="productDetail" class="hidden py-16 bg-white min-h-screen">
+        <div class="container mx-auto px-4">
+            <button id="backToProducts" class="mb-8 text-primary hover:underline flex items-center">
+                <i class="fas fa-arrow-left mr-2"></i> Back to Products
+            </button>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div>
+                    <img id="detailImage" src="" alt="" class="w-full rounded-xl shadow-lg">
+                    <div class="flex gap-4 mt-6">
+                        <button id="detailAddToCart" class="flex-1 bg-primary text-white px-6 py-4 rounded-lg font-semibold hover:bg-blue-600 transition flex items-center justify-center">
+                            <i class="fas fa-shopping-cart mr-2"></i> Add to Cart
+                        </button>
+                        <button id="buyNowBtn" class="flex-1 bg-green-600 text-white px-6 py-4 rounded-lg font-semibold hover:bg-green-700 transition flex items-center justify-center">
+                            <i class="fas fa-bolt mr-2"></i> Buy Now
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <div class="mb-6">
+                        <span id="detailCategory" class="inline-block px-4 py-2 rounded-full bg-gray-100 text-gray-700 font-medium capitalize"></span>
+                    </div>
+                    <h1 id="detailName" class="text-3xl font-bold mb-4"></h1>
+                    <p class="text-2xl font-bold text-primary mb-6" id="detailPrice"></p>
+                    <div class="border-t border-b py-6 mb-8">
+                        <h3 class="text-xl font-bold mb-4">Product Description</h3>
+                        <p id="detailDescription" class="text-gray-700 leading-relaxed"></p>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-xl">
+                        <h4 class="text-lg font-bold mb-4">Features:</h4>
+                        <ul id="detailFeatures" class="space-y-2">
+                            <!-- Features added dynamically -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Your Shopping Cart</h3>
+                <button id="closeCart" class="text-gray-500 hover:text-gray-700 text-2xl">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div id="cartItems" class="mb-6">
+                <!-- Cart items will appear here -->
+            </div>
+            
+            <div id="emptyCartMessage" class="text-center py-8">
+                <i class="fas fa-shopping-cart text-5xl text-gray-300 mb-4"></i>
+                <p class="text-gray-500 text-lg">Your cart is empty</p>
+                <p class="text-gray-400 mt-2">Add some products to get started!</p>
+            </div>
+            
+            <div id="cartSummary" class="hidden">
+                <div class="border-t pt-6 mb-6">
+                    <div class="flex justify-between text-xl font-bold">
+                        <span>Total:</span>
+                        <span>$<span id="cartTotal">0</span></span>
+                    </div>
+                </div>
+                
+                <div class="flex space-x-4">
+                    <button onclick="clearCart()" class="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg hover:bg-gray-300 transition">
+                        Clear Cart
+                    </button>
+                    <button onclick="checkout()" class="flex-1 bg-primary text-white py-3 rounded-lg hover:bg-blue-600 transition">
+                        Checkout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white pt-12 pb-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-2xl font-bold mb-4 text-white">
+                        <i class="fas fa-tshirt mr-2 text-primary"></i>T-Shirt Shop
+                    </h3>
+                    <p class="text-gray-300 mb-4">Your destination for premium quality t-shirts that combine comfort, style, and sustainability.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-primary transition">
+     
+                            <i class="fab fa-facebook-f text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-xl font-semibold mb-6">Quick Links</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#home" class="text-gray-300 hover:text-primary transition">Home</a></li>
+                        <li><a href="#products" class="text-gray-300 hover:text-primary transition">Products</a></li>
+                        <li><a href="#about" class="text-gray-300 hover:text-primary transition">About Us</a></li>
+                        <li><a href="#contact" class="text-gray-300 hover:text-primary transition">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-xl font-semibold mb-6">Customer Service</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-300 hover:text-primary transition">Shipping Info</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-primary transition">Returns & Exchanges</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-primary transition">Size Guide</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-primary transition">FAQs</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-xl font-semibold mb-6">Newsletter</h4>
+                    <p class="text-gray-300 mb-4">Subscribe for updates and exclusive offers.</p>
+                    <div class="flex">
+                        <input type="email" placeholder="Your email" class="flex-1 px-4 py-2 rounded-l-lg bg-gray-800 border border-gray-700 focus:outline-none">
+                        <button class="bg-primary px-4 py-2 rounded-r-lg hover:bg-blue-600 transition">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 T-Shirt Shop. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
